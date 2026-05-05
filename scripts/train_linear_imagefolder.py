@@ -64,6 +64,14 @@ def parse_args() -> argparse.Namespace:
                         help="Path to val/ directory (ImageFolder layout).")
     parser.add_argument("--output-dir", required=True,
                         help="Where to write checkpoints and results.")
+    parser.add_argument("--epochs", type=int, default=None,
+                        help="Number of epochs. Default = repo default (10).")
+    parser.add_argument("--epoch-length", type=int, default=None,
+                        help="Iterations per epoch. Default = repo default (1250). "
+                             "Set to ceil(num_train_images / batch_size) for one "
+                             "real dataset pass per epoch.")
+    parser.add_argument("--batch-size", type=int, default=None,
+                        help="Per-GPU train batch size. Default = repo default (128).")
     return parser.parse_args()
 
 
@@ -73,12 +81,17 @@ def main() -> None:
     train_dataset_str = f"ImageFolder:root={args.train_dir}"
     val_dataset_str = f"ImageFolder:root={args.val_dir}"
 
+    train_kwargs = dict(dataset=train_dataset_str, val_dataset=val_dataset_str)
+    if args.epochs is not None:
+        train_kwargs["epochs"] = args.epochs
+    if args.epoch_length is not None:
+        train_kwargs["epoch_length"] = args.epoch_length
+    if args.batch_size is not None:
+        train_kwargs["batch_size"] = args.batch_size
+
     config = LinearEvalConfig(
         model=ModelConfig(),
-        train=TrainConfig(
-            dataset=train_dataset_str,
-            val_dataset=val_dataset_str,
-        ),
+        train=TrainConfig(**train_kwargs),
         eval=EvalConfig(),
         transform=TransformConfig(),
         few_shot=FewShotConfig(),
