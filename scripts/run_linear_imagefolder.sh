@@ -10,8 +10,7 @@ OUTPUT_DIR="/path/to/runs/dinov3_vitl16_linear"
 
 mkdir -p "${OUTPUT_DIR}"
 
-PYTHONPATH=${PWD} torchrun --nproc-per-node=1 \
-    scripts/train_linear_imagefolder.py \
+PYTHONPATH=${PWD} python scripts/train_linear_imagefolder.py \
     --weights "${WEIGHTS}" \
     --train-dir "${TRAIN_DIR}" \
     --val-dir "${VAL_DIR}" \

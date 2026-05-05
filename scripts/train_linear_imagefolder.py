@@ -23,14 +23,18 @@ Hyperparameters are the repo defaults (see dinov3/eval/linear.py):
   - train transform: RandomResizedCrop(224, BICUBIC) + RandomHorizontalFlip(0.5) + Normalize
   - val   transform: Resize(256) + CenterCrop(224) + Normalize
 
-Usage (single GPU, via torchrun):
+Usage (single GPU, plain python):
 
-  PYTHONPATH=${PWD} torchrun --nproc-per-node=1 \\
-      scripts/train_linear_imagefolder.py \\
+  PYTHONPATH=${PWD} python scripts/train_linear_imagefolder.py \\
       --weights /path/to/dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth \\
       --train-dir /path/to/data/train \\
       --val-dir   /path/to/data/val \\
       --output-dir /path/to/runs/dinov3_vitl16_linear
+
+The repo's distributed wrapper auto-detects single-process launch
+(see dinov3/distributed/torch_distributed_wrapper.py:150-160) and
+fills in MASTER_ADDR/PORT/RANK/WORLD_SIZE for you, so torchrun is
+not required.
 """
 
 import argparse
