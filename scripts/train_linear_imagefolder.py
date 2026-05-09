@@ -72,6 +72,12 @@ def parse_args() -> argparse.Namespace:
                              "real dataset pass per epoch.")
     parser.add_argument("--batch-size", type=int, default=None,
                         help="Per-GPU train batch size. Default = repo default (128).")
+    parser.add_argument("--learning-rates", type=str, default=None,
+                        help="Comma-separated list of base LRs to sweep. "
+                             "Each LR is then scaled by batch_size*world_size/256. "
+                             "Default = repo default "
+                             "(1e-5,2e-5,5e-5,1e-4,2e-4,5e-4,1e-3,2e-3,5e-3,1e-2,2e-2,5e-2,0.1). "
+                             "Example: --learning-rates 1e-3,1e-2")
     return parser.parse_args()
 
 
@@ -88,6 +94,10 @@ def main() -> None:
         train_kwargs["epoch_length"] = args.epoch_length
     if args.batch_size is not None:
         train_kwargs["batch_size"] = args.batch_size
+    if args.learning_rates is not None:
+        train_kwargs["learning_rates"] = tuple(
+            float(x) for x in args.learning_rates.split(",") if x.strip()
+        )
 
     config = LinearEvalConfig(
         model=ModelConfig(),
