@@ -41,6 +41,7 @@ import argparse
 
 import torch
 
+from dinov3.checkpointer import CheckpointRetentionPolicy
 from dinov3.eval.linear import (
     EvalConfig,
     FewShotConfig,
@@ -78,6 +79,11 @@ def parse_args() -> argparse.Namespace:
                              "Default = repo default "
                              "(1e-5,2e-5,5e-5,1e-4,2e-4,5e-4,1e-3,2e-3,5e-3,1e-2,2e-2,5e-2,0.1). "
                              "Example: --learning-rates 1e-3,1e-2")
+    parser.add_argument("--keep-checkpoints", type=str, default="best",
+                        choices=["none", "best", "last", "last_and_best", "all"],
+                        help="Which checkpoint(s) to keep after training. "
+                             "Default 'best' preserves the best-val checkpoint "
+                             "(repo default 'none' deletes everything).")
     return parser.parse_args()
 
 
@@ -87,7 +93,11 @@ def main() -> None:
     train_dataset_str = f"ImageFolder:root={args.train_dir}"
     val_dataset_str = f"ImageFolder:root={args.val_dir}"
 
-    train_kwargs = dict(dataset=train_dataset_str, val_dataset=val_dataset_str)
+    train_kwargs = dict(
+        dataset=train_dataset_str,
+        val_dataset=val_dataset_str,
+        checkpoint_retention_policy=CheckpointRetentionPolicy(args.keep_checkpoints),
+    )
     if args.epochs is not None:
         train_kwargs["epochs"] = args.epochs
     if args.epoch_length is not None:
