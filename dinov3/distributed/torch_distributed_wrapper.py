@@ -261,7 +261,9 @@ def enable_distributed(
     if set_cuda_current_device:
         torch.cuda.set_device(torch_env.local_rank)
 
-    dist.init_process_group(backend="nccl", timeout=timeout)
+    backend = "nccl" if torch_env.world_size > 1 and torch.cuda.is_available() else "gloo"
+    logger.info(f"initializing process group: backend={backend}, world_size={torch_env.world_size}")
+    dist.init_process_group(backend=backend, timeout=timeout)
     dist.barrier()
 
     if restrict_print_to_main_process:
